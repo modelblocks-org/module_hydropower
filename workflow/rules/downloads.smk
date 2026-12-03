@@ -57,6 +57,7 @@ rule download_cutout:
         start_year=config["years"]["start"],
         end_year=config["years"]["end"],
     message:
-        "Downloading runoff cutout from {params.start_year}-01-01 to {params.end_year}-12-31."
+        "Downloading runoff cutout from {params.start_year}-01-01 "
+        f"to {config['years']['end']-1}-12-31."
     script:
         "../scripts/download_cutout.py"

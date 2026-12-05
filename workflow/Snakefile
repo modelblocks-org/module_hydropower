@@ -15,8 +15,8 @@ pathvars:
     statistics_user="<resources>/user/{shapes}/generation.parquet",
     # Module results
     statistics_eia="<results>/{shapes}/statistics/generation.parquet",
-    disaggregated_inflow="<results>/{shapes}/disaggregated/inflow_mwh.parquet",
-    aggregated_inflow_pu="<results>/{shapes}/aggregated/{plant_type}_inflow_pu.parquet",
+    disaggregated_inflow="<results>/{shapes}/{scenario}/disaggregated/inflow_mwh.parquet",
+    aggregated_inflow_pu="<results>/{shapes}/{scenario}/aggregated/{plant_type}_inflow_pu.parquet",
 
 
 # Load the example configuration. This will be overridden by users.
@@ -25,6 +25,13 @@ configfile: workflow.source_path("../config/config.yaml")
 
 # Validate the configuration using the schema file.
 validate(config, workflow.source_path("internal/config.schema.yaml"))
+
+
+wildcard_constraints:
+    inflow_source="|".join(["era5", "glofas"]),
+    scenario="|".join(config["scenarios"]),
+    year=r"\d{4}",
+
 
 # Load internal settings separately so users cannot modify them.
 with open(workflow.source_path("internal/settings.yaml"), "r") as f:
@@ -40,6 +47,7 @@ include: "rules/powerplants.smk"
 
 
 # Add all files to be delivered alongside the workflow here
+workflow.source_path("scripts/_inflow_m3.py")
 workflow.source_path("scripts/_plots.py")
 workflow.source_path("scripts/_schemas.py")
 

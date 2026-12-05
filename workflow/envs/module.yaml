@@ -4,7 +4,7 @@ channels:
 - bioconda
 - nodefaults
 dependencies:
-- atlite >=0.4.0
+- atlite >=0.7.0
 - curl >=8.9.1
 - geopandas >=1.0.1
 - ipdb >=0.13.13

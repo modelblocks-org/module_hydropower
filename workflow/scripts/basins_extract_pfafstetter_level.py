@@ -38,7 +38,7 @@ if __name__ == "__main__":
     sys.stderr = open(snakemake.log[0], "w", buffering=1)
     basins_extract_pfafstetter_level(
         zip_file=snakemake.input.zip_file,
-        continent=snakemake.params.continent,
-        level=snakemake.params.level,
+        continent=snakemake.wildcards.continent,
+        level=snakemake.wildcards.level,
         parquet_file=snakemake.output.parquet_file,
     )

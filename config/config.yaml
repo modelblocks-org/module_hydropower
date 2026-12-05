@@ -1,17 +1,26 @@
-pfafstetter_level: "06"
-crs:
-  projected: "epsg:3857"
-  geographic: "epsg:4326"
-years:  # Include 2011, 2012 data
-  start: 2011
-  end: 2013
-powerplants:
-  generation_adjustement: EIA
-  technology_mapping:
-    run_of_river: "run of river"
-    reservoir: "reservoir"
-  basin_adjustment:
-    buffer_radius: 1000  # epsg:3857 is in meters
-    max_outside: 50
-    max_dropped: 30
-smoothing_hours: "72h"
+scenarios:
+  era5: &default
+    pfafstetter_level: "06"
+    crs:
+      projected: "epsg:3857"
+      geographic: "epsg:4326"
+    years:  # Include 2011, 2012 data
+      start: 2011
+      end: 2013
+    powerplants:
+      generation_adjustement: EIA
+      technology_mapping:
+        run_of_river: "run of river"
+        reservoir: "reservoir"
+      basin_adjustment:
+        buffer_radius: 1000  # epsg:3857 is in meters
+        max_outside: 50
+        max_dropped: 30
+    inflow:
+      source: era5
+      smoothing_hours: "72h"  # era5 only
+  # Same case, with GloFAS river discharge as inflow source.
+  glofas:
+    <<: *default
+    inflow:
+      source: glofas

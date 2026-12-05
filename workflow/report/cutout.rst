@@ -1,1 +1,2 @@
-ERA5 runoff data is downloaded for the requested {{ snakemake.wildcards.shapes }}  shapes using the `atlite <https://github.com/PyPSA/atlite>`_ library.
+Area (red) of the data used for the inflow of the {{ snakemake.wildcards.shapes }} shapes in the {{ snakemake.wildcards.scenario }} scenario.
+Downloaded using the `atlite <https://github.com/PyPSA/atlite>`_ library.

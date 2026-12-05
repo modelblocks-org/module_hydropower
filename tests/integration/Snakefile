@@ -13,7 +13,7 @@ module module_hydropower:
         powerplants="resources/inputs/{shapes}/powerplants.parquet",
         statistics_user="resources/inputs/{shapes}/generation.parquet",
         # Redirect specific module results (outputs)
-        aggregated_inflow_pu="results/outputs/{shapes}/{plant_type}_pu.parquet",
+        aggregated_inflow_pu="results/outputs/{shapes}/{scenario}/{plant_type}_pu.parquet",
         # Redirect module intermediate files
         logs="resources/module/logs",
         resources="resources/module/resources",
@@ -37,9 +37,10 @@ rule all:
     default_target: True
     input:
         expand(
-            "results/outputs/{shapes}/{plant_type}_pu.parquet",
+            "results/outputs/{shapes}/{scenario}/{plant_type}_pu.parquet",
             shapes=SHAPES,
+            scenario=config["module_hydropower"]["scenarios"],
             plant_type=PLANTS,
         ),
     message:
-        "Generate PU timeseries for a small country."
+        "Generate PU timeseries for a small country, for each scenario (ERA5 runoff and GloFAS discharge)."

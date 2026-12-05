@@ -7,6 +7,20 @@ A module to calculate hydropower inflow timeseries for facilities around the glo
   <img src="./figures/reservoir_inflow_pu.png" width="80%">
 </p>
 
+
+> [!NOTE]
+> This module needs a valid API key for the Copernicus Climate Change Service [Climate Data Store](https://cds.climate.copernicus.eu/how-to-api) (CDS) on your computer.
+> Please follow their instructions on how to obtain your API key.
+> Additionally, you may need to accept the licences of the [GloFAS historical dataset](https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical), with the same CDS account.
+
+> [!CAUTION]
+> Please be aware of the following limitations.
+>
+> 1. The module assumes the polygons and and powerplants provided by the user correspond to national totals, meaning that (for now) the module **will not adequately process subnational cases unless the total national polygon is provided**.
+> 2. The module adjusts inflow timeseries using aggregate national yearly energy generation statistics, which is later disaggregated per powerplant according to its national capacity share.
+> This approach is a **heuristic**.
+
+
 ## About
 <!-- Please do not modify this templated section -->
 
@@ -34,7 +48,9 @@ Data processing steps:
 
 3. If requested, [EIA](https://www.eia.gov/international/) statistics of national hydropower generation are downloaded and harmonised to a standardised schema.
 Users may decide to replace this data with their own, or to adjust it slightly (see the [interfacing](#input--output-structure)).
-4. User provided shapes, powerplants and configuration are used to construct a data request to the [Copernicus Data Store](https://cds.climate.copernicus.eu/) using the [`atlite` library](https://github.com/PyPSA/atlite) to construct inflow timeseries per powerplant.
+4. User provided shapes, powerplants and configuration are used to construct inflow timeseries per powerplant via the [`atlite` library](https://github.com/PyPSA/atlite) using the gridcell nearest to each powerplant. Two methods are available:
+    - [ECMWF Reanalysis v5 (ERA5)](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview): hourly runoff aggregated over the HydroBASINS upstream of each powerplant, smoothed over a given number of hours (e.g., 72h).
+    - [Global Flood Awareness System (GloFAS)](https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical): daily river discharge reanalysis, interpolated to hourly values.
 5. Inflow timeseries are combined and aggregated to the requested resolution, using the national generation statistics as a guiding normalisation heuristic for total generation.
 6. Per-unit inflow timeseries ($PU_{t,r}$) are produced for each region with available capacity.
 The relation is $InflowMWh_{t,r} = PU_{t,r} \cdot Cap_{r}$, where $Cap_r$ is the capacity per region.
@@ -45,13 +61,6 @@ The relation is $InflowMWh_{t,r} = PU_{t,r} \cdot Cap_{r}$, where $Cap_r$ is the
   <img src="./figures/reservoir_inflow_pu.png" width="60%">
 </p>
 
-> [!CAUTION]
-> Please be aware of the following limitations.
->
-> The module assumes the shapes and powerplants provided by the user correspond to national totals, meaning that (for now) the module **will not adequately process subnational cases unless they are a subset of the total national scope**.
->
-> The module adjusts inflow timeseries using national generation totals as a way to estimate the per-region output in each year.
-> This approach is a **heuristic**.
 
 ## Configuration
 <!-- Please describe how to configure this module below -->
@@ -125,6 +134,8 @@ Lehner, B., Grill G. (2013). Global river hydrography and network routing: basel
     - Please consult the [declaration statement](./workflow/internal/HydroSHEDS.txt) in this repository for further details.
 * **Inflow timeseries dataset.**
 Hersbach H, Bell B, Berrisford P, et al. The ERA5 global reanalysis. Q J R Meteorol Soc. 2020;146:1999–2049. <https://doi.org/10.1002/qj.3803>
+* **River discharge dataset (`glofas` inflow source).**
+Copernicus Emergency Management Service (2019). River discharge historical data from the Global Flood Awareness System (GloFAS), v4.0. Early Warning Data Store (EWDS). <https://doi.org/10.24381/cds.a4fdd6b9>
 * **Inflow timeseries processing.**
 Hofmann et al., (2021). atlite: A Lightweight Python Package for Calculating Renewable Power Potentials and Time Series. Journal of Open Source Software, 6(62), 3294, <https://doi.org/10.21105/joss.03294>
 * **Reference source code for national adjustment heuristic.**

@@ -32,7 +32,7 @@ rule download_basin:
             continent=wc.continent
         ),
     message:
-        "Downloading HydroBASINS file for '{wildcards.continent}'."
+        "Downloading HydroBASINS [{wildcards}]."
     shell:
         'curl -fsSLo {output.path:q} "{params.url}" 2>{log:q}'
 
@@ -41,22 +41,17 @@ rule download_cutout:
     input:
         shapes="<shapes>",
     output:
-        cutout="<resources>/automatic/shapes/{shapes}/cutout.nc",
-        plot=report(
-            "<resources>/automatic/shapes/{shapes}/cutout.png",
-            caption="../report/cutout.rst",
-            category="Hydropower module",
-        ),
+        cutout="<resources>/automatic/shapes/{shapes}/cutout/{inflow_source}/{year}.nc",
     log:
-        "<logs>/{shapes}/download_cutout.log",
+        "<logs>/{shapes}/download_cutout_{inflow_source}_{year}.log",
     localrule: True
     conda:
         "../envs/module.yaml"
     params:
-        era5_crs=internal["era5_crs"],
-        start_year=config["years"]["start"],
-        end_year=config["years"]["end"],
+        crs=internal["era5_crs"],
+        feature=lambda wc: internal["cutout"][wc.inflow_source]["feature"],
+        dx=lambda wc: internal["cutout"][wc.inflow_source]["dx"],
     message:
-        "Downloading runoff cutout from {params.start_year}-01-01 to {params.end_year}-12-31."
+        "Downloading cutout [{wildcards}]."
     script:
         "../scripts/download_cutout.py"

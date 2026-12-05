@@ -144,7 +144,9 @@ def powerplants_get_inflow_mwh(
         technology_mapping (dict): names of technologies in user files.
         inflow_mwh_file (str): Resulting file with energy inflow per powerplant in MWh.
     """
-    inflow_m3 = pd.read_parquet(inflow_m3_file)
+    inflow_m3 = _schemas.PowerplantTimeseriesSchema.validate(
+        pd.read_parquet(inflow_m3_file)
+    )
     generation = _schemas.EIAGenerationSchema.validate(pd.read_parquet(statistics_file))
     # Powerplants are only soft-validated to avoid filtering out imputed country IDs
     powerplants = gpd.read_parquet(powerplants_file)
@@ -163,7 +165,7 @@ def powerplants_get_inflow_mwh(
         )
         year_results.append(inflow_mwh_yr)
 
-    inflow_mwh = pd.concat(year_results)
+    inflow_mwh = _schemas.PowerplantTimeseriesSchema.validate(pd.concat(year_results))
     inflow_mwh.attrs = {"long_name": "Energy inflow", "units": "Megawatt hour"}
     inflow_mwh.to_parquet(inflow_mwh_file)
 

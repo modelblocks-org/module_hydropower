@@ -17,18 +17,43 @@ def prefer_existing(file_path):
 
 
 def validate_year_config():
-    start = config["years"]["start"]
-    end = config["years"]["end"]
-    if not start < end:
-        raise ValueError(
-            f"Start year must be less than end year. Found: '{start},{end}'. "
-            "Remember: end year data is not included!"
-        )
+    for name, scenario in config["scenarios"].items():
+        start = scenario["years"]["start"]
+        end = scenario["years"]["end"]
+        if not start < end:
+            raise ValueError(
+                f"Scenario '{name}': start year must be less than end year. "
+                f"Found: '{start},{end}'. Remember: end year data is not included!"
+            )
 
 
-def get_generation_adjustement_file() -> str:
+def get_scenario(wildcards) -> dict:
+    """Configuration of the requested scenario."""
+    return config["scenarios"][wildcards.scenario]
+
+
+def get_basins_file(wildcards) -> str:
+    """Global basins file at the Pfafstetter level of the scenario."""
+    level = get_scenario(wildcards)["pfafstetter_level"]
+    return f"<resources>/automatic/hydrobasins/global_{level}.parquet"
+
+
+def get_yearly_cutout_files(inflow_source: str):
+    """Yearly cutouts of an inflow source covering the years of the scenario."""
+
+    def yearly_cutout_files(wildcards) -> list[str]:
+        years = get_scenario(wildcards)["years"]
+        return [
+            f"<resources>/automatic/shapes/{wildcards.shapes}/cutout/{inflow_source}/{year}.nc"
+            for year in range(years["start"], years["end"])
+        ]
+
+    return yearly_cutout_files
+
+
+def get_generation_adjustement_file(wildcards) -> str:
     """Identify which generation adjustment file to use."""
-    source = config["powerplants"]["generation_adjustement"]
+    source = get_scenario(wildcards)["powerplants"]["generation_adjustement"]
     match source:
         case "EIA":
             return "<statistics_eia>"

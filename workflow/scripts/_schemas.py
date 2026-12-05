@@ -1,6 +1,7 @@
 """Schemas for key files."""
 
-from pandera.pandas import DataFrameModel, Field, check
+import pandas as pd
+from pandera.pandas import DataFrameModel, Field, check, dataframe_check
 from pandera.typing.geopandas import GeoSeries
 from pandera.typing.pandas import Index, Series
 
@@ -64,3 +65,21 @@ class PowerplantSchema(DataFrameModel):
     # Location
     geometry: GeoSeries
     "Powerplant point data."
+
+
+class PowerplantTimeseriesSchema(DataFrameModel):
+    """Wide timeseries with one column per powerplant (e.g., water or energy inflow)."""
+
+    class Config:
+        coerce = True
+        strict = False
+
+    index: Index[pd.Timestamp] = Field(unique=True)
+    "Timesteps."
+    powerplant: Series[float] = Field(alias=".*", regex=True, ge=0, nullable=False)
+    "Value of each powerplant, one column per 'powerplant_id'."
+
+    @dataframe_check
+    @classmethod
+    def index_is_sorted(cls, df: pd.DataFrame) -> bool:
+        return df.index.is_monotonic_increasing

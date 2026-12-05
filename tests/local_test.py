@@ -11,39 +11,44 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 TECHNOLOGIES = ["reservoir", "run_of_river"]
+SHAPES = ["MEX", "MNE", "europe"]
+with open(Path(__file__).parents[1] / "config/config.yaml") as f:
+    SCENARIOS = list(yaml.safe_load(f)["scenarios"])
 
 
-def build_request(case: str):
-    """Construct a request for the given case."""
+def build_request(shapes: str, scenario: str):
+    """Construct a request for the given shapes and scenario."""
     return " ".join(
-        [f"results/{case}/aggregated/{tech}_inflow_pu.parquet" for tech in TECHNOLOGIES]
+        [
+            f"results/{shapes}/{scenario}/aggregated/{tech}_inflow_pu.parquet"
+            for tech in TECHNOLOGIES
+        ]
     )
 
 
-@pytest.mark.parametrize("case", ["MEX", "MNE", "europe"])
-def test_full_run(user_path: Path, case: str):
-    """Test a full request of categories a given setup can give.
-
-    NNN-aggregated-adjusted is often the most holistic case.
-    """
-    request = build_request(case)
+@pytest.mark.parametrize("scenario", SCENARIOS)
+@pytest.mark.parametrize("shapes", SHAPES)
+def test_full_run(user_path: Path, shapes: str, scenario: str):
+    """Test a full request of categories a given setup can give."""
+    request = build_request(shapes, scenario)
 
     assert subprocess.run(
-        f"snakemake --use-conda --cores 4 --forceall {request}",
+        f"snakemake --use-conda --cores 4 {request}",
         shell=True,
         check=True,
         cwd=user_path.parent.parent,
     )
     assert subprocess.run(
-        f"snakemake --use-conda --cores 4 {request} --report results/{case}/report.html",
+        f"snakemake --use-conda --cores 4 {request} --report results/{shapes}/{scenario}/report.html",
         shell=True,
         check=True,
         cwd=user_path.parent.parent,
     )
     assert subprocess.run(
-        f"snakemake --use-conda --cores 4 {request} --rulegraph | dot -Tpng > results/{case}/rulegraph.png",
+        f"snakemake --use-conda --cores 4 {request} --rulegraph | dot -Tpng > results/{shapes}/{scenario}/rulegraph.png",
         shell=True,
         check=True,
         cwd=user_path.parent.parent,

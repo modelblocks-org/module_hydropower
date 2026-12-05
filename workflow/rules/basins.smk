@@ -15,11 +15,8 @@ rule basins_extract_pfafstetter_level:
         level="|".join(internal["pfafstetter_level_codes"]),
     conda:
         "../envs/module.yaml"
-    params:
-        level=lambda wc: wc.level,
-        continent=lambda wc: wc.continent,
     message:
-        "Unzipping HydroBASINS file for '{wildcards.continent}' at Pfafstetter level '{params.level}'."
+        "Unzipping HydroBASINS [{wildcards}]."
     script:
         "../scripts/basins_extract_pfafstetter_level.py"
 
@@ -42,6 +39,6 @@ rule basins_combine_continents:
     conda:
         "../envs/module.yaml"
     message:
-        "Combine all HydroBASINS into a single dataset for Pfafstetter level '{wildcards.level}'."
+        "Combine all HydroBASINS into a single dataset [{wildcards}]."
     script:
         "../scripts/basins_combine_continents.py"

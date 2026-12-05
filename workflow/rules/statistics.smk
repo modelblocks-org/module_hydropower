@@ -28,6 +28,6 @@ rule prepare_statistics:
     conda:
         "../envs/module.yaml"
     message:
-        "Get EIA annual country hydropower generation statistics."
+        "Get EIA annual country hydropower generation statistics [{wildcards}]."
     script:
         "../scripts/prepare_statistics.py"

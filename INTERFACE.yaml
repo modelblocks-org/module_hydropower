@@ -36,14 +36,15 @@ pathvars:
         National hydropower generation statistics for the requested shapes.
         Generated using EIA data.
     disaggregated_inflow:
-      default: "<results>/{shapes}/disaggregated/inflow_mwh.parquet"
+      default: "<results>/{shapes}/{scenario}/disaggregated/inflow_mwh.parquet"
       description: >
         Inflow time series for each powerplant in MWh.
         Only includes powerplants that fall within the provided shapes and buffer distance.
     aggregated_inflow_pu:
-      default: "<results>/{shapes}/aggregated/{plant_type}_inflow_pu.parquet"
+      default: "<results>/{shapes}/{scenario}/aggregated/{plant_type}_inflow_pu.parquet"
       description: >
         Inflow per-unit (PU) of capacity timeseries of a hydropower plant type, per shapes.
 wildcards:
   shapes: name of the provided shapes case.
+  scenario: name of a configuration scenario (see `scenarios` in the configuration).
   plant_type: Either 'run_of_river' or 'reservoir'.

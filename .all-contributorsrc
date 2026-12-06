@@ -40,6 +40,16 @@
         "ideas",
         "doc"
       ]
+    },
+    {
+      "login": "Asdominet34",
+      "name": "Davide Selva",
+      "avatar_url": "https://avatars.githubusercontent.com/u/136929690?v=4",
+      "profile": "https://github.com/Asdominet34",
+      "contributions": [
+        "code",
+        "ideas"
+      ]
     }
   ],
   "contributorsPerLine": 7,

@@ -14,12 +14,37 @@ if TYPE_CHECKING:
     snakemake: Any
 
 
-def prepare(input_shapes: str, input_statistics: str, output_generation: str):
+def remap_country_ids(statistics: pd.DataFrame, remap: dict[str, str]) -> pd.DataFrame:
+    """Rename EIA country codes, summing the values of codes mapped to the same target.
+
+    Years where all merged values are missing stay missing.
+
+    Args:
+        statistics (pd.DataFrame): EIA generation statistics.
+        remap (dict[str, str]): EIA code to the code used in the shapes.
+
+    Returns:
+        pd.DataFrame: statistics with remapped country codes.
+    """
+    logging.info("Remapping EIA country codes: %s", remap)
+    statistics = statistics.assign(country_id=statistics["country_id"].replace(remap))
+    return statistics.groupby(["country_id", "year", "category"], as_index=False)[
+        "generation_mwh"
+    ].sum(min_count=1)
+
+
+def prepare(
+    input_shapes: str,
+    input_statistics: str,
+    remap_iso_a3: dict[str, str],
+    output_generation: str,
+):
     """Select all available annual statistics for the countries in the shapes.
 
     Args:
         input_shapes (str): shapes parquet file.
         input_statistics (str): Harmonised EIA generation parquet file.
+        remap_iso_a3 (dict[str, str]): EIA country codes to the codes used in the shapes.
         output_generation (str): hydropower generation parquet file.
     """
     shapes = gpd.read_parquet(input_shapes)
@@ -28,6 +53,7 @@ def prepare(input_shapes: str, input_statistics: str, output_generation: str):
     statistics = _schemas.EIAGenerationSchema.validate(
         pd.read_parquet(input_statistics)
     )
+    statistics = remap_country_ids(statistics, remap_iso_a3)
     countries = shapes["country_id"].unique()
     missing_countries = sorted(set(countries).difference(statistics["country_id"]))
     if missing_countries:
@@ -115,6 +141,7 @@ if __name__ == "__main__":
     prepare(
         input_shapes=snakemake.input.shapes,
         input_statistics=snakemake.input.statistics,
+        remap_iso_a3=snakemake.params.remap_iso_a3,
         output_generation=snakemake.output.generation,
     )
     plot(

@@ -47,6 +47,7 @@ Data processing steps:
 </p>
 
 3. If requested, [EIA](https://www.eia.gov/international/) statistics of national hydropower generation are downloaded and harmonised to a standardised schema.
+Some non-standard EIA codes (i.e., not ISO 3166) are remapped (see the [defaults](./workflow/internal/settings.yaml)), which users can adjust via `remap_iso_a3`.
 Users may decide to replace this data with their own, or to adjust it slightly (see the [interfacing](#input--output-structure)).
 4. User provided shapes, powerplants and configuration are used to construct inflow timeseries per powerplant via the [`atlite` library](https://github.com/PyPSA/atlite) using the gridcell nearest to each powerplant. Two methods are available:
     - [ECMWF Reanalysis v5 (ERA5)](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview): hourly runoff aggregated over the HydroBASINS upstream of each powerplant, smoothed over a given number of hours (e.g., 72h).

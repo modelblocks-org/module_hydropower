@@ -27,6 +27,8 @@ rule prepare_statistics:
         "<logs>/{shapes}/prepare_statistics.log",
     conda:
         "../envs/module.yaml"
+    params:
+        remap_iso_a3=internal["remap_iso_a3"] | config.get("remap_iso_a3", {}),
     message:
         "Get EIA annual country hydropower generation statistics [{wildcards}]."
     script:

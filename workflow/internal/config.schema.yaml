@@ -15,6 +15,17 @@ properties:
       pattern: "^[A-Za-z0-9_-]+$"
     additionalProperties:
       $ref: "#/$defs/scenario"
+  remap_iso_a3:
+    description: >
+      Optional. Maps EIA country codes to the codes used in the shapes (e.g., `XKS: XKO`).
+      Updates the module defaults. Codes mapped to the same target are summed.
+      Shared by all scenarios.
+    type: object
+    propertyNames:
+      pattern: "^[A-Z]+$"
+    additionalProperties:
+      type: string
+      pattern: "^[A-Z]+$"
 $defs:
   scenario:
     type: object

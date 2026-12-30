@@ -13,9 +13,16 @@ pathvars:
     shapes="<resources>/user/{shapes}/shapes.parquet",
     powerplants="<resources>/user/{shapes}/powerplants.parquet",
     statistics_user="<resources>/user/{shapes}/generation.parquet",
+    merit_hydro_tiles="<resources>/user/merit_hydro/upa",
+    hydraulic_parameters_user="<resources>/user/{shapes}/hydraulic_parameters.parquet",
+    local_inflow_factors="<resources>/user/{shapes}/{scenario}/local_inflow_factors.parquet",
     # Module results
     statistics_eia="<results>/{shapes}/statistics/generation.parquet",
     disaggregated_inflow="<results>/{shapes}/{scenario}/disaggregated/inflow_mwh.parquet",
+    cascade_local_inflow="<results>/{shapes}/{scenario}/disaggregated/cascade_local_inflow.parquet",
+    cascade_resources="<results>/{shapes}/{scenario}/disaggregated/cascade_resources.parquet",
+    cascade_turbines="<results>/{shapes}/{scenario}/disaggregated/cascade_turbines.parquet",
+    cascade_transfers="<results>/{shapes}/{scenario}/disaggregated/cascade_transfers.parquet",
     aggregated_inflow_pu="<results>/{shapes}/{scenario}/aggregated/{plant_type}_inflow_pu.parquet",
 
 
@@ -47,6 +54,15 @@ include: "rules/powerplants.smk"
 
 
 # Add all files to be delivered alongside the workflow here
+workflow.source_path("scripts/_hydro_topology.py")
+workflow.source_path("scripts/_hydraulic_attributes.py")
+workflow.source_path("scripts/_glofas_ldd.py")
+workflow.source_path("scripts/_merit_hydro.py")
+workflow.source_path("scripts/_glofas_residuals.py")
+workflow.source_path("scripts/_glofas_balance.py")
+workflow.source_path("scripts/_hydro_bias.py")
+workflow.source_path("scripts/_era5_routing.py")
+workflow.source_path("scripts/_glofas_reservoir_balance.py")
 workflow.source_path("scripts/_inflow_m3.py")
 workflow.source_path("scripts/_plots.py")
 workflow.source_path("scripts/_schemas.py")

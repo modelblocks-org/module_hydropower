@@ -138,6 +138,16 @@ $defs:
           - projected
           - geographic
         additionalProperties: false  # Ensures no extra properties in "crs"
+      hydraulic:
+        description: Optional user-supplied operational hydraulic parameters.
+        type: object
+        default: {}
+        properties:
+          use_user_parameters:
+            description: Supply reviewed hydraulic parameters for the cascade interface.
+            type: boolean
+            default: false
+        additionalProperties: false
       inflow:
         description: Source of the water inflow timeseries of each powerplant, and its settings.
         type: object
@@ -147,8 +157,7 @@ $defs:
               - era5: ERA5 runoff aggregated over the HydroBASINS upstream of each powerplant (via atlite).
               - glofas: GloFAS v4.0 river discharge at the grid cell nearest to each powerplant (via atlite).
                 Downloaded from the Copernicus Early Warning Data Store (EWDS): requires the acceptance of
-                the dataset licence. The nearest cell is not always on the river of the powerplant:
-                snapping powerplants to the GloFAS river network is planned (see issue #26).
+                the dataset licence. Optional river snapping uses the native GloFAS drainage grid.
             type: string
             enum:
               - era5
@@ -160,13 +169,98 @@ $defs:
               Only required by the 'era5' source.
             type: string
             pattern: ^(?!0h$)\d+h$
+          cascade:
+            description: Enable physical cascade inputs using the drainage topology of the selected inflow source.
+            type: boolean
+            default: false
+          bias_correction:
+            description: Optional multiplicative correction of local inflow using reviewed quantity- and topology-specific factors.
+            type: string
+            enum: [none, annual, monthly]
+            default: none
+          river_snapping:
+            description: Geometric or upstream-area-based GloFAS cell assignment.
+            type: object
+            default: {}
+            properties:
+              method:
+                description: Auto preserves legacy atlite extraction unless cascading or reservoir-aware extraction requires native GloFAS cells.
+                type: string
+                enum: [auto, nearest, catchment_area, merit_hydro]
+                default: auto
+              search_radius_km:
+                description: Maximum great-circle distance for reference-area grid matching, in km.
+                type: number
+                exclusiveMinimum: 0
+                maximum: 100
+                default: 15
+              area_tolerance:
+                description: Maximum relative difference from the reference drainage area.
+                type: number
+                minimum: 0
+                maximum: 1
+                default: 0.20
+              min_country_coverage:
+                description: Target fraction of adjusted conventional hydro plants and capacity matched by catchment_area in each country. If unmet, select the best available reference level and warn.
+                type: number
+                minimum: 0
+                maximum: 1
+                default: 0.90
+              on_unmatched:
+                description: Fall back to the geometric cell or raise when area matching fails.
+                type: string
+                enum: [nearest, raise]
+                default: nearest
+            additionalProperties: false
+          reservoir_aware:
+            description: Identify compatible LISFLOOD outlets before tracing LDD topology, estimate their inlet flow and subtract routed upstream outflow.
+            type: boolean
+            default: false
+          diagnostic_velocities_m_s:
+            description: Optional effective wave speeds for cascade routing cases, in m/s; zero lag is always included.
+            type: array
+            uniqueItems: true
+            items:
+              type: number
+              exclusiveMinimum: 0
+            default: []
         required:
           - source
-        if:
-          properties:
-            source:
-              const: era5
-        then:
-          required:
-            - smoothing_hours
+        allOf:
+          - if:
+              properties:
+                source:
+                  const: era5
+            then:
+              required:
+                - smoothing_hours
+              properties:
+                reservoir_aware:
+                  const: false
+                river_snapping:
+                  properties:
+                    method:
+                      const: auto
+          - if:
+              properties:
+                cascade:
+                  const: false
+            then:
+              properties:
+                bias_correction:
+                  const: none
+                diagnostic_velocities_m_s:
+                  maxItems: 0
         additionalProperties: false
+    if:
+      properties:
+        inflow:
+          properties:
+            cascade:
+              const: false
+    then:
+      properties:
+        hydraulic:
+          properties:
+            use_user_parameters:
+              const: false

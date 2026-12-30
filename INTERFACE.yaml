@@ -21,7 +21,8 @@ pathvars:
     powerplants:
       default: "<resources>/user/{shapes}/powerplants.parquet"
       description: |
-        Powerplant statistics.
+        Powerplant statistics. Optional hydraulic_resource_id identifies parallel
+        installations sharing a single hydraulic resource.
         See the schemas in `workflow/scripts/_schemas.py` for more information.
     statistics_user:
       default: "<resources>/user/{shapes}/generation.parquet"
@@ -29,6 +30,24 @@ pathvars:
         Optional. Annual national hydropower generation statistics.
         Used when "generation_adjustement" is set to "user" in the configuration.
         See the schemas in `workflow/scripts/_schemas.py` for more information.
+    merit_hydro_tiles:
+      default: "<resources>/user/merit_hydro/upa"
+      description: >
+        Optional directory of extracted MERIT Hydro v1.0.1 upstream-area
+        GeoTIFF tiles (*_upa.tif). Required only for merit_hydro river snapping.
+        Users must obtain the files and accept the provider's license terms.
+    hydraulic_parameters_user:
+      default: "<resources>/user/{shapes}/hydraulic_parameters.parquet"
+      description: >
+        Optional reviewed parameters keyed by powerplant_id: net_head_m,
+        turbine_efficiency, usable_volume_m3, hydraulic_parameter_source.
+        Missing values are allowed; no default physical values are inferred.
+    local_inflow_factors:
+      default: "<resources>/user/{shapes}/{scenario}/local_inflow_factors.parquet"
+      description: >
+        Reviewed local inflow factors keyed by quantity, topology_id, case,
+        drainage_node_id and month; factor, reference_start, reference_end and
+        reference_source are required. No observed discharge factors are shipped.
   results:
     statistics_eia:
       default: "<results>/{shapes}/statistics/generation.parquet"
@@ -40,6 +59,25 @@ pathvars:
       description: >
         Inflow time series for each powerplant in MWh.
         Only includes powerplants that fall within the provided shapes and buffer distance.
+    cascade_resources:
+      default: "<results>/{shapes}/{scenario}/disaggregated/cascade_resources.parquet"
+      description: >
+        Resource-level storage capacities, local source mapping and unresolved parameter status.
+    cascade_turbines:
+      default: "<results>/{shapes}/{scenario}/disaggregated/cascade_turbines.parquet"
+      description: >
+        Plant-level conversion coefficients in MWh per m3 and maximum turbine flows in m3/s.
+    cascade_transfers:
+      default: "<results>/{shapes}/{scenario}/disaggregated/cascade_transfers.parquet"
+      description: >
+        Candidate directed resource connections by routing case with native-step delays and receiving-node delivery fraction column.
+    cascade_local_inflow:
+      default: "<results>/{shapes}/{scenario}/disaggregated/cascade_local_inflow.parquet"
+      description: >
+        Common node-level local inflow interface, indexed by case, quantity and time.
+        Corrected and original volumes per native timestep, effective delivery
+        fractions and bias factors. Native hourly ERA5 or daily GloFAS.
+        Does not allocate shared water to individual turbines.
     aggregated_inflow_pu:
       default: "<results>/{shapes}/{scenario}/aggregated/{plant_type}_inflow_pu.parquet"
       description: >

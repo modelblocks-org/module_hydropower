@@ -4,6 +4,9 @@ resources:
     # Links for automatically downloaded files
     EIA: "https://zenodo.org/records/19401947/files/EIA-INTL.zip?download=1"
     HydroBASINS: https://data.hydrosheds.org/file/hydrobasins/standard/hybas_{continent}_lev01-12_v1c.zip
+    GloFAS_Uparea_v4: "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v1.1.1_OS-LISFLOOD-v4.x/Catchments_morphology_and_river_network/upArea_repaired.nc"
+    GloFAS_Reservoirs_v4: "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v1.1.1_OS-LISFLOOD-v4.x/Lakes_Reservoirs_ID_tables/20220802_reservoirs_Global_03min.nc"
+    GloFAS_LDD_v4: "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v1.1.1_OS-LISFLOOD-v4.x/Catchments_morphology_and_river_network/ldd_repaired.nc"
 continent_codes: ["af", "ar", "as", "au", "eu", "gr", "na", "sa", "si"]
 pfafstetter_level_codes: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"]
 era5_crs: "epsg:4326"
